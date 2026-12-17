@@ -1,256 +1,590 @@
-/* =========================================
+/* ==========================================
    MOBILE MENU
-========================================= */
+========================================== */
+
+const menuBtn = document.getElementById("menuBtn");
+const navbar = document.getElementById("navbar");
+
+if (menuBtn && navbar) {
+    menuBtn.addEventListener("click", () => {
+        navbar.classList.toggle("open");
+    });
+}
 
 
-const menuButton = document.getElementById("menu-btn");
+/* ==========================================
+   CLOSE MOBILE MENU
+========================================== */
 
-const navLinks = document.querySelector(".nav-links");
-
-
-menuButton.addEventListener("click", () => {
-
-    navLinks.classList.toggle("active");
-
-});
-
-
-/* CLOSE MENU AFTER CLICKING LINK */
-
-
-document.querySelectorAll(".nav-links a").forEach(link => {
+document.querySelectorAll(".nav-link").forEach(link => {
 
     link.addEventListener("click", () => {
 
-        navLinks.classList.remove("active");
+        if (navbar) {
+            navbar.classList.remove("open");
+        }
 
     });
 
 });
 
 
-/* =========================================
-   SCROLL REVEAL ANIMATION
-========================================= */
-
-
-const revealElements = document.querySelectorAll(
-
-    ".section, .stat-item, .skill-card, .project-card, .timeline-item, .certification-card"
-
-);
-
-
-const revealObserver = new IntersectionObserver(
-
-    (entries, observer) => {
-
-
-        entries.forEach(entry => {
-
-
-            if (entry.isIntersecting) {
-
-
-                entry.target.classList.add("reveal-active");
-
-
-                observer.unobserve(entry.target);
-
-
-            }
-
-
-        });
-
-
-    },
-
-
-    {
-
-        threshold: 0.12
-
-    }
-
-);
-
-
-revealElements.forEach(element => {
-
-    element.classList.add("reveal");
-
-    revealObserver.observe(element);
-
-});
-
-
-/* =========================================
-   ACTIVE NAVIGATION LINK
-========================================= */
-
+/* ==========================================
+   ACTIVE NAVIGATION
+========================================== */
 
 const sections = document.querySelectorAll("section[id]");
+const navLinks = document.querySelectorAll(".nav-link");
 
-const navigationLinks = document.querySelectorAll(".nav-links a");
-
-
-window.addEventListener("scroll", () => {
-
+function updateActiveNavigation() {
 
     let currentSection = "";
 
-
     sections.forEach(section => {
 
+        const sectionTop =
+            section.offsetTop - 180;
 
-        const sectionTop = section.offsetTop - 150;
-
-        const sectionHeight = section.offsetHeight;
-
+        const sectionBottom =
+            sectionTop + section.offsetHeight;
 
         if (
-
             window.scrollY >= sectionTop &&
-
-            window.scrollY < sectionTop + sectionHeight
-
+            window.scrollY < sectionBottom
         ) {
-
-            currentSection = section.getAttribute("id");
-
+            currentSection = section.id;
         }
-
 
     });
 
-
-    navigationLinks.forEach(link => {
-
+    navLinks.forEach(link => {
 
         link.classList.remove("active");
 
+        const href =
+            link.getAttribute("href");
 
-        if (
-
-            link.getAttribute("href") === `#${currentSection}`
-
-        ) {
-
+        if (href === "#" + currentSection) {
             link.classList.add("active");
-
         }
-
 
     });
 
+}
 
-});
+window.addEventListener(
+    "scroll",
+    updateActiveNavigation
+);
 
-
-/* =========================================
-   TYPING EFFECT
-========================================= */
-
-
-const heroTitle = document.querySelector(".hero h2");
+updateActiveNavigation();
 
 
-const roles = [
+/* ==========================================
+   PARTICLES
+========================================== */
 
-    "AI & Machine Learning Developer",
+const particleContainer =
+    document.getElementById("particles");
 
-    "Python Developer",
+if (particleContainer) {
 
-    "Software Developer",
+    for (let i = 0; i < 70; i++) {
 
-    "Technology Enthusiast"
+        const particle =
+            document.createElement("span");
 
-];
+        particle.classList.add("particle");
 
+        particle.style.left =
+            Math.random() * 100 + "vw";
 
-let roleIndex = 0;
+        particle.style.animationDuration =
+            (Math.random() * 10 + 8) + "s";
 
-let characterIndex = 0;
+        particle.style.animationDelay =
+            Math.random() * 10 + "s";
 
-let isDeleting = false;
+        particle.style.opacity =
+            Math.random();
 
-
-function typeEffect() {
-
-
-    const currentRole = roles[roleIndex];
-
-
-    if (isDeleting) {
-
-        heroTitle.textContent = currentRole.substring(
-
-            0,
-
-            characterIndex--
-
+        particleContainer.appendChild(
+            particle
         );
-
     }
-
-    else {
-
-        heroTitle.textContent = currentRole.substring(
-
-            0,
-
-            characterIndex++
-
-        );
-
-    }
-
-
-    let typingSpeed = isDeleting ? 50 : 90;
-
-
-    if (!isDeleting && characterIndex === currentRole.length) {
-
-        typingSpeed = 1800;
-
-        isDeleting = true;
-
-    }
-
-
-    else if (isDeleting && characterIndex === 0) {
-
-        isDeleting = false;
-
-        roleIndex = (roleIndex + 1) % roles.length;
-
-        typingSpeed = 500;
-
-    }
-
-
-    setTimeout(typeEffect, typingSpeed);
 
 }
 
+
+/* ==========================================
+   BACK TO TOP BUTTON
+========================================== */
+
+const topBtn =
+    document.getElementById("topBtn");
+
+if (topBtn) {
+
+    window.addEventListener("scroll", () => {
+
+        if (window.scrollY > 500) {
+
+            topBtn.classList.add("show");
+
+        } else {
+
+            topBtn.classList.remove("show");
+
+        }
+
+    });
+
+    topBtn.addEventListener("click", () => {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+}
+
+
+/* ==========================================
+   TYPING EFFECT
+========================================== */
+
+const role =
+    document.getElementById("role");
+
+const roles = [
+    "AI & Machine Learning Developer",
+    "Python Developer",
+    "Machine Learning Enthusiast",
+    "Artificial Intelligence Developer"
+];
+
+let roleIndex = 0;
+let characterIndex = 0;
+let deleting = false;
+
+function typeEffect() {
+
+    if (!role) {
+        return;
+    }
+
+    const currentRole =
+        roles[roleIndex];
+
+    if (!deleting) {
+
+        role.textContent =
+            currentRole.substring(
+                0,
+                characterIndex + 1
+            );
+
+        characterIndex++;
+
+        if (
+            characterIndex ===
+            currentRole.length
+        ) {
+
+            deleting = true;
+
+            setTimeout(
+                typeEffect,
+                1800
+            );
+
+            return;
+        }
+
+        setTimeout(
+            typeEffect,
+            80
+        );
+
+    } else {
+
+        role.textContent =
+            currentRole.substring(
+                0,
+                characterIndex - 1
+            );
+
+        characterIndex--;
+
+        if (characterIndex === 0) {
+
+            deleting = false;
+
+            roleIndex =
+                (roleIndex + 1) %
+                roles.length;
+
+            setTimeout(
+                typeEffect,
+                300
+            );
+
+            return;
+        }
+
+        setTimeout(
+            typeEffect,
+            40
+        );
+
+    }
+
+}
 
 typeEffect();
 
 
-/* =========================================
-   CURRENT YEAR
-========================================= */
+/* ==========================================
+   CARD MOUSE GLOW
+========================================== */
+
+const cards = document.querySelectorAll(
+    ".skill-card, " +
+    ".project-card, " +
+    ".certificate, " +
+    ".contact-box"
+);
+
+cards.forEach(card => {
+
+    card.addEventListener(
+        "mousemove",
+        event => {
+
+            const rect =
+                card.getBoundingClientRect();
+
+            const x =
+                event.clientX - rect.left;
+
+            const y =
+                event.clientY - rect.top;
+
+            card.style.background = `
+                radial-gradient(
+                    circle at ${x}px ${y}px,
+                    rgba(0, 157, 255, 0.15),
+                    rgba(3, 24, 48, 0.9) 45%
+                )
+            `;
+
+        }
+    );
+
+    card.addEventListener(
+        "mouseleave",
+        () => {
+
+            card.style.background = "";
+
+        }
+    );
+
+});
 
 
-const currentYear = new Date().getFullYear();
+/* ==========================================
+   SCROLL REVEAL ANIMATION
+========================================== */
+
+const revealElements =
+    document.querySelectorAll(
+        ".about-content, " +
+        ".skill-card, " +
+        ".project-card, " +
+        ".education-card, " +
+        ".certificate, " +
+        ".contact-box"
+    );
 
 
-const footerText = document.querySelector("footer p");
+if ("IntersectionObserver" in window) {
+
+    const revealObserver =
+        new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (
+                        entry.isIntersecting
+                    ) {
+
+                        entry.target.style.opacity =
+                            "1";
+
+                        entry.target.style.transform =
+                            "translateY(0)";
+
+                        revealObserver.unobserve(
+                            entry.target
+                        );
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.1
+            }
+        );
 
 
-if (footerText) {
+    revealElements.forEach(element => {
 
-    footerText.textContent = `© ${currentYear} Gona Pujya Lakshmi`;
+        element.style.opacity = "0";
+
+        element.style.transform =
+            "translateY(25px)";
+
+        element.style.transition =
+            "opacity 0.7s ease, " +
+            "transform 0.7s ease";
+
+        revealObserver.observe(
+            element
+        );
+
+    });
+
+} else {
+
+    revealElements.forEach(element => {
+
+        element.style.opacity = "1";
+        element.style.transform =
+            "translateY(0)";
+
+    });
 
 }
+
+
+/* ==========================================
+   PROFILE IMAGE FALLBACK
+========================================== */
+
+const profileImage =
+    document.querySelector(
+        ".portrait-frame img"
+    );
+
+if (profileImage) {
+
+    profileImage.addEventListener(
+        "error",
+        () => {
+
+            profileImage.style.display =
+                "none";
+
+            const fallback =
+                document.createElement("div");
+
+            fallback.innerHTML =
+                '<i class="fa-solid fa-user"></i>';
+
+            fallback.style.cssText = `
+                width: 100%;
+                height: 100%;
+                display: grid;
+                place-items: center;
+                color: #35cfff;
+                font-size: 90px;
+            `;
+
+            profileImage.parentElement
+                .appendChild(fallback);
+
+        }
+    );
+
+}
+
+
+/* ==========================================
+   SMOOTH SCROLL
+========================================== */
+
+document
+    .querySelectorAll('a[href^="#"]')
+    .forEach(anchor => {
+
+        anchor.addEventListener(
+            "click",
+            function (event) {
+
+                const targetId =
+                    this.getAttribute("href");
+
+                if (
+                    targetId === "#" ||
+                    targetId.length <= 1
+                ) {
+                    return;
+                }
+
+                const target =
+                    document.querySelector(
+                        targetId
+                    );
+
+                if (target) {
+
+                    event.preventDefault();
+
+                    target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                }
+
+            }
+        );
+
+    });
+
+
+/* ==========================================
+   BUTTON RIPPLE EFFECT
+========================================== */
+
+document
+    .querySelectorAll(
+        ".btn, .connect-btn, .github-btn"
+    )
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            function (event) {
+
+                const ripple =
+                    document.createElement("span");
+
+                const rect =
+                    button.getBoundingClientRect();
+
+                const size =
+                    Math.max(
+                        rect.width,
+                        rect.height
+                    );
+
+                const x =
+                    event.clientX -
+                    rect.left -
+                    size / 2;
+
+                const y =
+                    event.clientY -
+                    rect.top -
+                    size / 2;
+
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: rgba(255,255,255,0.25);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    pointer-events: none;
+                    animation: rippleAnimation 0.6s ease-out;
+                `;
+
+                button.style.position =
+                    "relative";
+
+                button.style.overflow =
+                    "hidden";
+
+                button.appendChild(ripple);
+
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+
+            }
+        );
+
+    });
+
+
+/* ==========================================
+   ADD RIPPLE CSS
+========================================== */
+
+const rippleStyle =
+    document.createElement("style");
+
+rippleStyle.textContent = `
+
+    @keyframes rippleAnimation {
+
+        0% {
+            transform: scale(0);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(2);
+            opacity: 0;
+        }
+
+    }
+
+`;
+
+document.head.appendChild(
+    rippleStyle
+);
+
+
+/* ==========================================
+   PREVENT EMPTY LINKS
+========================================== */
+
+document
+    .querySelectorAll('a[href="#"]')
+    .forEach(link => {
+
+        link.addEventListener(
+            "click",
+            event => {
+                event.preventDefault();
+            }
+        );
+
+    });
+
+
+/* ==========================================
+   PAGE LOAD
+========================================== */
+
+window.addEventListener(
+    "load",
+    () => {
+
+        document.body.classList.add(
+            "page-loaded"
+        );
+
+    }
+);
